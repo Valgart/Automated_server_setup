@@ -1,18 +1,20 @@
-# 1. WinGet installieren (falls nicht vorhanden)
-# Wir laden das Bundle von GitHub direkt herunter und installieren es
-$ProgressPreference = 'SilentlyContinue'
-$url = "https://github.com/microsoft/winget-cli/releases/latest/download/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle"
-$output = "$env:TEMP\winget.msixbundle"
-Invoke-WebRequest -Uri $url -OutFile $output
-Add-AppxPackage -Path $output
-
-# Kurze Wartezeit für die Registrierung des Befehls
-Start-Sleep -Seconds 5
+# 1. Chocolatey installieren (falls nicht vorhanden)
+if (!(Get-Command choco -ErrorAction SilentlyContinue)) {
+    Write-Host "Installiere Chocolatey..."
+    Set-ExecutionPolicy Bypass -Scope Process -Force
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+    iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+    
+    # Pfad für die aktuelle Sitzung aktualisieren
+    $env:Path += ";$env:ProgramData\chocolatey\bin"
+}
 
 # 2. Programme installieren
-winget install --id 7zip.7zip --silent --accept-source-agreements --accept-package-agreements
-winget install --id Mozilla.Firefox --silent --accept-source-agreements --accept-package-agreements
-winget install --id Famatech.AdvancedIPScanner --silent --accept-source-agreements --accept-package-agreements
+# --yes bestätigt alle Rückfragen automatisch
+Write-Host "Installiere Software..."
+choco install 7zip.install --yes
+choco install firefox --yes
+choco install advanced-ip-scanner --yes
 
 # 3. Server umbenennen
 $newName = Read-Host "Bitte geben Sie den neuen Hostnamen für diesen Server ein"
